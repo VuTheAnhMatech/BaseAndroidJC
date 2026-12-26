@@ -29,5 +29,4 @@ Domain and contract names stable while those implementations are added.
 ## Verification
 
 This environment does not include Android SDK, Gradle or JDK 17, so the project has not
-been compiled locally yet. CI should run `./gradlew test` and `./gradlew assembleDebug`
-after the Gradle wrapper is generated on a JDK 17 machine.
+been compiled locally yet. CI runs `./gradlew test` and `./gradlew assembleDebug` on JDK 17. Local compilation still needs Android SDK and JDK 17.
