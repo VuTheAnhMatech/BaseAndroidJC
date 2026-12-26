@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">BaseAndroid</string>
+    <string name="home_title">Bài viết mẫu</string>
+    <string name="home_loading">Đang tải bài viết</string>
+    <string name="home_empty">Chưa có bài viết</string>
+    <string name="common_retry">Thử lại</string>
+    <string name="common_error">Không thể tải bài viết</string>
+</resources>

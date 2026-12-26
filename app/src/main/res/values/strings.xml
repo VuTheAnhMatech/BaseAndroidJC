@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">BaseAndroid</string>
+    <string name="home_title">Sample posts</string>
+    <string name="home_loading">Loading posts</string>
+    <string name="home_empty">No posts yet</string>
+    <string name="common_retry">Try again</string>
+    <string name="common_error">Unable to load posts</string>
+</resources>
