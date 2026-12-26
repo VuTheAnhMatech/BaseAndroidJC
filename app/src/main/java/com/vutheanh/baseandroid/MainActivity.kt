@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vutheanh.baseandroid.presentation.home.HomeScreen
 import com.vutheanh.baseandroid.presentation.home.HomeViewModel
 
@@ -16,7 +17,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 Surface {
-                    HomeScreen(viewModel = HomeViewModel())
+                    HomeScreen(viewModel = viewModel())
                 }
             }
         }
