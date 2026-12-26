@@ -22,9 +22,9 @@ Android counterpart to BaseSwiftUI, kept in a separate repository and aligned th
 | Keychain | Android Keystore + encrypted DataStore |
 | CoreData | Room |
 
-The current project is a contract-first scaffold. Network transport, secure token storage,
-DI wiring and Room persistence are intentionally separate follow-up layers. Keep the
-Domain and contract names stable while those implementations are added.
+The project now includes the first production-shaped implementations for network transport,
+coordinated auth refresh, encrypted token storage, Hilt DI, Room caching and DataStore settings.
+Replace the demo endpoint and refresh path before shipping a real product.
 
 ## Verification
 
