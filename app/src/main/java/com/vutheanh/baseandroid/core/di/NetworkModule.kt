@@ -1,5 +1,6 @@
 package com.vutheanh.baseandroid.core.di
 
+import com.squareup.moshi.Moshi
 import com.vutheanh.baseandroid.BuildConfig
 import com.vutheanh.baseandroid.core.network.ApiEnvironment
 import com.vutheanh.baseandroid.core.network.AuthAuthenticator
@@ -22,14 +23,19 @@ import javax.inject.Singleton
 object NetworkModule {
     @Provides
     @Singleton
-    fun provideApiEnvironment(): ApiEnvironment = ApiEnvironment.Custom(BuildConfig.API_BASE_URL)
+    fun provideApiEnvironment(): ApiEnvironment =
+        ApiEnvironment.from(BuildConfig.API_ENVIRONMENT, BuildConfig.API_BASE_URL)
 
     @Provides
     @Singleton
     @Named("baseUrl")
     fun provideBaseUrl(environment: ApiEnvironment): String =
         environment.validatedBaseUrl()?.toString()
-            ?: error("API_BASE_URL must be an absolute URL without credentials, query or fragment")
+            ?: error("API_BASE_URL must be an absolute URL without credentials, query or fragment, and HTTPS outside dev")
+
+    @Provides
+    @Singleton
+    fun provideMoshi(): Moshi = Moshi.Builder().build()
 
     @Provides
     @Singleton
@@ -49,11 +55,12 @@ object NetworkModule {
     @Named("refreshRetrofit")
     fun provideRefreshRetrofit(
         @Named("baseUrl") baseUrl: String,
-        @Named("refreshClient") client: OkHttpClient
+        @Named("refreshClient") client: OkHttpClient,
+        moshi: Moshi
     ): Retrofit = Retrofit.Builder()
         .baseUrl(baseUrl)
         .client(client)
-        .addConverterFactory(MoshiConverterFactory.create())
+        .addConverterFactory(MoshiConverterFactory.create(moshi))
         .build()
 
     @Provides
@@ -77,11 +84,12 @@ object NetworkModule {
     @Singleton
     fun provideRetrofit(
         @Named("baseUrl") baseUrl: String,
-        client: OkHttpClient
+        client: OkHttpClient,
+        moshi: Moshi
     ): Retrofit = Retrofit.Builder()
         .baseUrl(baseUrl)
         .client(client)
-        .addConverterFactory(MoshiConverterFactory.create())
+        .addConverterFactory(MoshiConverterFactory.create(moshi))
         .build()
 
     @Provides

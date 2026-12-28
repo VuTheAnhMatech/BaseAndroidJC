@@ -1,5 +1,6 @@
 package com.vutheanh.baseandroid.data.remote
 
+import com.squareup.moshi.JsonClass
 import retrofit2.http.GET
 
 interface HomePostApi {
@@ -7,6 +8,7 @@ interface HomePostApi {
     suspend fun fetchPosts(): List<HomePostDto>
 }
 
+@JsonClass(generateAdapter = true)
 data class HomePostDto(
     val id: Int,
     val title: String,

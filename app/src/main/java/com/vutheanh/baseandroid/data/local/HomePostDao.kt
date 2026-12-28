@@ -1,17 +1,26 @@
 package com.vutheanh.baseandroid.data.local
 
 import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Upsert
+import androidx.room.Transaction
 
 @Dao
-interface HomePostDao {
-    @Query("SELECT * FROM home_posts ORDER BY id ASC")
-    suspend fun getAll(): List<HomePostEntity>
+abstract class HomePostDao {
+    @Query("SELECT * FROM home_posts ORDER BY position ASC")
+    abstract suspend fun getAll(): List<HomePostEntity>
 
-    @Upsert
-    suspend fun upsertAll(posts: List<HomePostEntity>)
+    // IGNORE keeps the first occurrence of a duplicate ID, matching LoadHomePostsUseCase.
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun insertAll(posts: List<HomePostEntity>)
 
     @Query("DELETE FROM home_posts")
-    suspend fun clear()
+    abstract suspend fun clear()
+
+    @Transaction
+    open suspend fun replaceAll(posts: List<HomePostEntity>) {
+        clear()
+        insertAll(posts)
+    }
 }

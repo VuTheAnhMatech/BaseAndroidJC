@@ -1,5 +1,6 @@
 package com.vutheanh.baseandroid.core.network
 
+import com.squareup.moshi.JsonClass
 import retrofit2.http.Body
 import retrofit2.http.POST
 
@@ -8,10 +9,15 @@ interface TokenRefreshApi {
     suspend fun refresh(@Body request: RefreshRequest): TokenPairResponse
 }
 
+@JsonClass(generateAdapter = true)
 data class RefreshRequest(val refreshToken: String)
+
+@JsonClass(generateAdapter = true)
 data class TokenPairResponse(
     val accessToken: String,
     val refreshToken: String?
 ) {
-    fun toTokenPair() = TokenPair(accessToken, refreshToken)
+    /** Servers that do not rotate refresh tokens omit it; keep the current one in that case. */
+    fun toTokenPair(currentRefreshToken: String) =
+        TokenPair(accessToken, refreshToken ?: currentRefreshToken)
 }
