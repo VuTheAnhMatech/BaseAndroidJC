@@ -10,4 +10,12 @@
     <string name="error_timeout">Yêu cầu đã hết thời gian chờ</string>
     <string name="error_server">Máy chủ đang gặp sự cố. Vui lòng thử lại sau.</string>
     <string name="session_expired">Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.</string>
+    <string name="home_refresh_failed">Không thể làm mới. Đang hiển thị bài viết đã lưu.</string>
+    <string name="post_not_found">Bài viết này không còn khả dụng</string>
+    <string name="common_back">Quay lại</string>
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_language">Ngôn ngữ</string>
+    <string name="language_system">Theo hệ thống</string>
+    <string name="language_english">English</string>
+    <string name="language_vietnamese">Tiếng Việt</string>
 </resources>

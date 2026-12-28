@@ -26,4 +26,6 @@ class RoomHomePostRepository @Inject constructor(
             if (cached.isNotEmpty()) HomePosts(cached, isFromCache = true) else throw NetworkError.from(error)
         }
     }
+
+    override suspend fun getPost(id: Int): HomePost? = dao.getById(id)?.toDomain()
 }
