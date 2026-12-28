@@ -1,6 +1,7 @@
 package com.vutheanh.baseandroid.core.di
 
 import com.vutheanh.baseandroid.domain.repository.HomePostRepository
+import com.vutheanh.baseandroid.domain.usecase.GetHomePostUseCase
 import com.vutheanh.baseandroid.domain.usecase.LoadHomePostsUseCase
 import dagger.Module
 import dagger.Provides
@@ -13,4 +14,8 @@ object DomainModule {
     @Provides
     fun provideLoadHomePostsUseCase(repository: HomePostRepository) =
         LoadHomePostsUseCase(repository)
+
+    @Provides
+    fun provideGetHomePostUseCase(repository: HomePostRepository) =
+        GetHomePostUseCase(repository)
 }

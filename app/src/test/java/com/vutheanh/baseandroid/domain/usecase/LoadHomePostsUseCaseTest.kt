@@ -20,6 +20,8 @@ class LoadHomePostsUseCaseTest {
                 ),
                 isFromCache = true
             )
+
+            override suspend fun getPost(id: Int): HomePost? = null
         })
 
         val result = useCase()

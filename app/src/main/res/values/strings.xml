@@ -10,4 +10,12 @@
     <string name="error_timeout">The request timed out</string>
     <string name="error_server">The server is unavailable. Please try again later.</string>
     <string name="session_expired">Your session has expired. Please sign in again.</string>
+    <string name="home_refresh_failed">Couldn\'t refresh. Showing saved posts.</string>
+    <string name="post_not_found">This post is no longer available</string>
+    <string name="common_back">Back</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_language">Language</string>
+    <string name="language_system">System default</string>
+    <string name="language_english">English</string>
+    <string name="language_vietnamese">Tiếng Việt</string>
 </resources>

@@ -15,6 +15,7 @@ import java.io.IOException
 class RoomHomePostRepositoryTest {
     private class FakeDao(var rows: List<HomePostEntity> = emptyList()) : HomePostDao() {
         override suspend fun getAll() = rows.sortedBy(HomePostEntity::position)
+        override suspend fun getById(id: Int) = rows.firstOrNull { it.id == id }
         override suspend fun insertAll(posts: List<HomePostEntity>) {
             rows = rows + posts.filter { post -> rows.none { it.id == post.id } }
         }

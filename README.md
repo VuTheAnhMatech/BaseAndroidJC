@@ -6,12 +6,14 @@ platform-neutral contracts (`docs/contracts.md`).
 ## Foundation
 
 - Kotlin, Jetpack Compose and Material 3 (`BaseTheme` with placeholder brand colors, dark mode)
-- `ViewModel` + `StateFlow` screen state with explicit loading, content, empty, error and offline states
+- `BaseViewModel<State, Effect>`: `StateFlow` screen state plus one-shot effects collected with `CollectEffects`
+- Type-safe Navigation Compose routes (`presentation/navigation/AppNavHost.kt`)
 - Domain → UseCase → Repository → Service boundaries, wired with Hilt
 - OkHttp + Retrofit + Moshi (KSP codegen) with coordinated token refresh
 - Tokens encrypted with an Android Keystore AES-GCM key
 - Room cache that keeps server order and reports when data is served offline
-- DataStore settings, Timber logging, en/vi resources
+- Per-app language (en/vi) through the platform API, with a Settings screen
+- Timber logging
 
 | BaseSwiftUI | BaseAndroid |
 | --- | --- |
@@ -38,6 +40,14 @@ AGP 9.5, Gradle 9.9, Kotlin 2.4, JDK 17. `compileSdk` 37.2 (required by current 
 Each flavor sets `API_ENVIRONMENT` and `API_BASE_URL` in `app/build.gradle.kts`. Release builds
 run R8 with resource shrinking.
 
+## Screen conventions
+
+- Extend `BaseViewModel<State, Effect>`; use `Nothing` as `Effect` when a screen has none.
+- State covers what is on screen. Effects are one-shot events such as snackbars.
+- Add a `@Serializable` route to `AppNavHost.kt`. Read route arguments with
+  `savedStateHandle.toRoute<Route>()` (see `PostDetailViewModel`).
+- Add a string key to every `values*/strings.xml`; `LocalizationKeysTest` enforces it.
+
 ## Auth conventions
 
 - Annotate Retrofit methods that must not carry a token with `@PublicEndpoint`.
@@ -52,7 +62,8 @@ run R8 with resource shrinking.
 3. Replace brand colors in `presentation/theme/Theme.kt` and the launcher icon in `res/drawable`.
 4. Plant a release `Timber.Tree` that forwards to the product's crash reporter in `BaseAndroidApplication`.
 5. Add a signing config for release.
-6. Replace the sample Home feature with real features, keeping the same layering.
+6. Add new locales to `AppLanguage` and a `values-xx/strings.xml`; system settings pick them up.
+7. Replace the sample Home, PostDetail and Settings screens with real features, keeping the same layering.
 
 ## Verification
 

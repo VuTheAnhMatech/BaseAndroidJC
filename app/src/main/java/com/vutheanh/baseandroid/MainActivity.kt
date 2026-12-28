@@ -2,30 +2,26 @@ package com.vutheanh.baseandroid
 
 import android.os.Bundle
 import android.widget.Toast
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
 import com.vutheanh.baseandroid.core.network.SessionEvent
 import com.vutheanh.baseandroid.core.network.SessionEvents
-import com.vutheanh.baseandroid.presentation.home.HomeScreen
-import com.vutheanh.baseandroid.presentation.home.HomeViewModel
+import com.vutheanh.baseandroid.presentation.navigation.AppNavHost
 import com.vutheanh.baseandroid.presentation.theme.BaseTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+// AppCompatActivity applies the per-app language on Android 12 and lower.
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
     @Inject lateinit var sessionEvents: SessionEvents
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,12 +31,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             BaseTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    val navController = rememberNavController()
-                    NavHost(navController = navController, startDestination = "home") {
-                        composable("home") {
-                            HomeScreen(viewModel = hiltViewModel<HomeViewModel>())
-                        }
-                    }
+                    AppNavHost()
                 }
             }
         }

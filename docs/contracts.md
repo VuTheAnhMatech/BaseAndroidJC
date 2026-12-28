@@ -38,6 +38,9 @@ order and must flag it as cached so the UI can show an offline notice.
 
 - Loading, content, empty, error and offline states are explicit.
 - Error messages are localized; raw exception text is never shown.
+- A refresh failure while content is shown keeps the content and reports the
+  failure as a one-shot message instead of replacing the screen.
+- The user can choose the app language or follow the system language.
 - Interactive elements expose a semantic label and a touch target of at least
   44pt on iOS or 48dp on Android where the platform convention applies.
 - Localization keys are stable across platforms. Translated values live in the
