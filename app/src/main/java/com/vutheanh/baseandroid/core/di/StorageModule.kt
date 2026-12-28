@@ -32,7 +32,10 @@ object StorageModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): BaseDatabase =
-        Room.databaseBuilder(context, BaseDatabase::class.java, "base_android.db").build()
+        Room.databaseBuilder(context, BaseDatabase::class.java, "base_android.db")
+            // The database only caches server data, so dropping it on schema changes is safe.
+            .fallbackToDestructiveMigration()
+            .build()
 
     @Provides
     fun provideHomePostDao(database: BaseDatabase): HomePostDao = database.homePostDao()

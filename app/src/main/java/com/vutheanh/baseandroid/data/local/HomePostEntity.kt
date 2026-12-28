@@ -8,11 +8,14 @@ import com.vutheanh.baseandroid.domain.model.HomePost
 data class HomePostEntity(
     @PrimaryKey val id: Int,
     val title: String,
-    val body: String
+    val body: String,
+    /** Index in the server response, so cached reads keep server order. */
+    val position: Int
 ) {
     fun toDomain() = HomePost(id = id, title = title, body = body)
 
     companion object {
-        fun fromDomain(post: HomePost) = HomePostEntity(post.id, post.title, post.body)
+        fun fromDomain(post: HomePost, position: Int) =
+            HomePostEntity(post.id, post.title, post.body, position)
     }
 }

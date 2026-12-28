@@ -3,6 +3,11 @@
     <string name="home_title">Sample posts</string>
     <string name="home_loading">Loading posts</string>
     <string name="home_empty">No posts yet</string>
+    <string name="home_offline_notice">You are offline. Showing saved posts.</string>
     <string name="common_retry">Try again</string>
-    <string name="common_error">Unable to load posts</string>
+    <string name="common_error">Something went wrong</string>
+    <string name="error_no_internet">No internet connection</string>
+    <string name="error_timeout">The request timed out</string>
+    <string name="error_server">The server is unavailable. Please try again later.</string>
+    <string name="session_expired">Your session has expired. Please sign in again.</string>
 </resources>
