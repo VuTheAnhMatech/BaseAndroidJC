@@ -1,0 +1,4 @@
+interface:
+  display_name: "BaseAndroid Models"
+  short_description: "Place BaseAndroid models correctly."
+  default_prompt: "Use $baseandroid-model-organization to decide where this BaseAndroid model belongs and move it there."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "BaseAndroid Review"
+  short_description: "Review BaseAndroid source quality."
+  default_prompt: "Use $baseandroid-compose-review to review this BaseAndroid change for correctness and quality."

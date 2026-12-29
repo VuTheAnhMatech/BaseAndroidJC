@@ -1,0 +1,4 @@
+interface:
+  display_name: "BaseAndroid Agent Maintenance"
+  short_description: "Maintain BaseAndroid agent guidance."
+  default_prompt: "Use $baseandroid-agent-maintenance to update BaseAndroid AGENTS.md or skills and validate the setup."
