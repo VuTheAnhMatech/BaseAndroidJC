@@ -1,0 +1,4 @@
+interface:
+  display_name: "BaseAndroid Architecture"
+  short_description: "Build BaseAndroid data flow and wiring."
+  default_prompt: "Use $baseandroid-architecture to implement this non-UI BaseAndroid change following its layers, DI and navigation."

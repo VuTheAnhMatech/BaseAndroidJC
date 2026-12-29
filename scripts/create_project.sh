@@ -91,6 +91,7 @@ rsync -a \
   --exclude 'build/' \
   --exclude '.DS_Store' \
   --exclude 'local.properties' \
+  --exclude '.team-tools/.env' \
   --exclude '/scripts/' \
   "$TEMPLATE_ROOT/" "$DESTINATION_ROOT/"
 
@@ -138,8 +139,18 @@ fi
 
 # "GameEmu" -> "game_emu" for database, preference and keystore names.
 PROJECT_SNAKE=$(printf '%s' "$PROJECT_NAME" | perl -pe 's/([a-z0-9])([A-Z])/$1_$2/g; $_ = lc')
+# Agent skills: "baseandroid-architecture" -> "gameemu-architecture".
+TEMPLATE_SKILL_PREFIX="baseandroid"
+PROJECT_SKILL_PREFIX=$(printf '%s' "$PROJECT_NAME" | tr '[:upper:]' '[:lower:]' | tr '_' '-')
 
-export TEMPLATE_NAME PROJECT_NAME TEMPLATE_PACKAGE PACKAGE_NAME TEMPLATE_SNAKE PROJECT_SNAKE
+for skill_dir in "$DESTINATION_ROOT/.codex/skills/$TEMPLATE_SKILL_PREFIX-"*; do
+  [ -d "$skill_dir" ] || continue
+  skill_name=$(basename "$skill_dir")
+  mv "$skill_dir" "$DESTINATION_ROOT/.codex/skills/$PROJECT_SKILL_PREFIX-${skill_name#"$TEMPLATE_SKILL_PREFIX-"}"
+done
+
+export TEMPLATE_NAME PROJECT_NAME TEMPLATE_PACKAGE PACKAGE_NAME TEMPLATE_SNAKE PROJECT_SNAKE \
+  OLD_PACKAGE_PATH NEW_PACKAGE_PATH TEMPLATE_SKILL_PREFIX PROJECT_SKILL_PREFIX
 find "$DESTINATION_ROOT" \
   -path "$DESTINATION_ROOT/.git" -prune -o \
   -type f \( \
@@ -153,9 +164,12 @@ find "$DESTINATION_ROOT" \
     -name '*.yaml' -o \
     -name '*.pro' -o \
     -name '*.properties' -o \
+    -name '*.py' -o \
     -name '.gitignore' \
   \) -exec perl -pi -e '
     s/\Q$ENV{TEMPLATE_PACKAGE}\E/$ENV{PACKAGE_NAME}/g;
+    s/\Q$ENV{OLD_PACKAGE_PATH}\E/$ENV{NEW_PACKAGE_PATH}/g;
+    s/\b\Q$ENV{TEMPLATE_SKILL_PREFIX}\E-/$ENV{PROJECT_SKILL_PREFIX}-/g;
     s/\Q$ENV{TEMPLATE_NAME}\E(?!\.sh|JC)/$ENV{PROJECT_NAME}/g;
     s/\Q$ENV{TEMPLATE_SNAKE}\E/$ENV{PROJECT_SNAKE}/g;
   ' {} +

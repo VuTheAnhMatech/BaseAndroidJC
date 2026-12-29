@@ -1,0 +1,4 @@
+interface:
+  display_name: "BaseAndroid Figma UI"
+  short_description: "Implement BaseAndroid UI from Figma."
+  default_prompt: "Use $baseandroid-figma-ui to implement this exact Figma node as a BaseAndroid Compose screen."

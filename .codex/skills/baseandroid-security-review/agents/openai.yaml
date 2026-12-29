@@ -1,0 +1,4 @@
+interface:
+  display_name: "BaseAndroid Security"
+  short_description: "Audit BaseAndroid security and privacy."
+  default_prompt: "Use $baseandroid-security-review to audit this BaseAndroid area for security and privacy issues."

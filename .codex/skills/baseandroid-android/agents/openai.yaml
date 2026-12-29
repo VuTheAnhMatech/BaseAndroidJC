@@ -1,0 +1,4 @@
+interface:
+  display_name: "BaseAndroid Router"
+  short_description: "Route ambiguous BaseAndroid work."
+  default_prompt: "Use $baseandroid-android to find the right BaseAndroid skill for this task."

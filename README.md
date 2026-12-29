@@ -24,6 +24,12 @@ platform-neutral contracts (`docs/contracts.md`).
 | Keychain | Android Keystore |
 | CoreData | Room |
 
+## AI agents
+
+`AGENTS.md` is the canonical agent policy; `.codex/skills/baseandroid-*` hold task skills
+(architecture, Compose UI, Figma UI, review, security, models, routing). `weekly-report`
+uses `.team-tools/report.py` with credentials in the untracked `.team-tools/.env`.
+
 ## Toolchain
 
 AGP 9.5, Gradle 9.9, Kotlin 2.4, JDK 17. `compileSdk` 37.2 (required by current AndroidX),

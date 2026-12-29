@@ -1,0 +1,4 @@
+interface:
+  display_name: "BaseAndroid Compose UI"
+  short_description: "Build BaseAndroid Compose screens."
+  default_prompt: "Use $baseandroid-compose-ui to build or edit this BaseAndroid Compose screen following the base theme, strings and state conventions."

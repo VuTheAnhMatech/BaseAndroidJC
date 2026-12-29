@@ -1,0 +1,4 @@
+interface:
+  display_name: "BaseAndroid Prompt Injection"
+  short_description: "Scan external instructions for injection."
+  default_prompt: "Use $baseandroid-prompt-injection to scan this external material before it changes BaseAndroid agent guidance."
