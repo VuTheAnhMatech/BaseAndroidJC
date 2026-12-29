@@ -57,13 +57,28 @@ run R8 with resource shrinking.
 
 ## Starting a new product from this base
 
-1. Rename the package `com.vutheanh.baseandroid` and update `namespace` and `applicationId`.
-2. Set the backend URLs per flavor and replace the refresh endpoint and DTOs.
-3. Replace brand colors in `presentation/theme/Theme.kt` and the launcher icon in `res/drawable`.
-4. Plant a release `Timber.Tree` that forwards to the product's crash reporter in `BaseAndroidApplication`.
-5. Add a signing config for release.
-6. Add new locales to `AppLanguage` and a `values-xx/strings.xml`; system settings pick them up.
-7. Replace the sample Home, PostDetail and Settings screens with real features, keeping the same layering.
+Create an empty folder named after the product (letters, digits or underscores) and run the
+`BaseAndroid.sh` launcher from it:
+
+```sh
+mkdir ~/AndroidStudioProjects/MyApp && cd ~/AndroidStudioProjects/MyApp
+sh /path/to/BaseAndroid.sh --package com.company.myapp
+```
+
+The launcher downloads the latest `main` (or a local checkout's last commit with `--local <path>`)
+and runs `scripts/create_project.sh`. The new project starts with the system splash and a tab bar
+of placeholder tabs. Sample screens are left out; core, data and DI stay available. The script
+renames the package, application ID, app name and storage names, then makes a baseline commit.
+
+After that:
+
+1. Set the backend URLs per flavor and replace the refresh endpoint and DTOs.
+2. Replace brand colors in `presentation/theme/Theme.kt`, `splash_background` in `res/values/colors.xml`
+   and the launcher icon in `res/drawable`.
+3. Plant a release `Timber.Tree` that forwards to the product's crash reporter in `BaseAndroidApplication`.
+4. Add a signing config for release.
+5. Add new locales to `AppLanguage` and a `values-xx/strings.xml`; system settings pick them up.
+6. Replace the tab placeholders in `presentation/main/MainScreen.kt` with real features, keeping the same layering.
 
 ## Verification
 
