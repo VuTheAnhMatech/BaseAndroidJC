@@ -19,6 +19,7 @@ implementations may differ, while these behaviors stay aligned.
 - Base URLs reject credentials, query strings and fragments.
 - Staging and production require HTTPS.
 - Public endpoints opt out of authorization explicitly and never trigger a refresh.
+- Session headers and retries are restricted to the API scheme, host and port. Refresh runs on the HTTP worker with a separate client that does not follow redirects.
 - A request retries after 401 at most once.
 - Concurrent refreshes share one refresh operation.
 - A refresh response without a refresh token keeps the current refresh token.

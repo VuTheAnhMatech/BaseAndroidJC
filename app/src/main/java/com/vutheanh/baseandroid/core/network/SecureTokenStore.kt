@@ -6,23 +6,19 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import androidx.core.content.edit
-import dagger.hilt.android.qualifiers.ApplicationContext
 import timber.log.Timber
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Stores tokens in SharedPreferences, encrypted with an AES-GCM key held by the Android Keystore.
  * Preferences and key are opened lazily so injection on the main thread does no disk or keystore work.
  */
-@Singleton
-class SecureTokenStore @Inject constructor(
-    @ApplicationContext private val context: Context
+class SecureTokenStore(
+    private val context: Context
 ) : TokenStore {
     private val preferences by lazy { context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE) }
     private val cipher by lazy { KeystoreCipher(KEY_ALIAS) }

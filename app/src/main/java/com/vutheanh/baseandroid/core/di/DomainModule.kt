@@ -1,21 +1,11 @@
 package com.vutheanh.baseandroid.core.di
 
-import com.vutheanh.baseandroid.domain.repository.HomePostRepository
 import com.vutheanh.baseandroid.domain.usecase.GetHomePostUseCase
 import com.vutheanh.baseandroid.domain.usecase.LoadHomePostsUseCase
-import dagger.Module
-import dagger.Provides
-import dagger.hilt.InstallIn
-import dagger.hilt.components.SingletonComponent
+import org.koin.core.module.dsl.factoryOf
+import org.koin.dsl.module
 
-@Module
-@InstallIn(SingletonComponent::class)
-object DomainModule {
-    @Provides
-    fun provideLoadHomePostsUseCase(repository: HomePostRepository) =
-        LoadHomePostsUseCase(repository)
-
-    @Provides
-    fun provideGetHomePostUseCase(repository: HomePostRepository) =
-        GetHomePostUseCase(repository)
+internal val domainModule = module {
+    factoryOf(::LoadHomePostsUseCase)
+    factoryOf(::GetHomePostUseCase)
 }

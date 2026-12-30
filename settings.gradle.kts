@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "BaseAndroid"
-include(":app")
+include(":app", ":benchmark")

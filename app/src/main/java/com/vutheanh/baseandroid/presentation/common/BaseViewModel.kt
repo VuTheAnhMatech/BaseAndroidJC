@@ -10,26 +10,30 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 
 /**
- * Owns screen state [S] and one-shot effects [E] (snackbars, navigation requests),
+ * Owns screen state [State] and one-shot effects [Effect] (snackbars, navigation requests),
  * matching the ViewModel/Container role in docs/contracts.md.
- * Use [Nothing] for [E] on screens without effects.
+ * Use [Nothing] for [Effect] on screens without effects.
  */
-abstract class BaseViewModel<S, E>(initialState: S) : ViewModel() {
-    private val _uiState = MutableStateFlow(initialState)
-    val uiState: StateFlow<S> = _uiState.asStateFlow()
+abstract class BaseViewModel<State, Effect>(initialState: State) : ViewModel() {
+    private val mutableState = MutableStateFlow(initialState)
+    val uiState: StateFlow<State> = mutableState.asStateFlow()
 
     // A channel delivers each effect once, and buffers it until the UI is collecting.
-    private val _effects = Channel<E>(Channel.BUFFERED)
-    val effects: Flow<E> = _effects.receiveAsFlow()
+    private val effectChannel = Channel<Effect>(Channel.BUFFERED)
+    val effects: Flow<Effect> = effectChannel.receiveAsFlow()
 
-    protected val currentState: S
-        get() = _uiState.value
-
-    protected fun setState(reduce: S.() -> S) {
-        _uiState.update(reduce)
+    init {
+        addCloseable { effectChannel.close() }
     }
 
-    protected fun sendEffect(effect: E) {
-        _effects.trySend(effect)
+    protected val currentState: State
+        get() = mutableState.value
+
+    protected fun setState(reduce: State.() -> State) {
+        mutableState.update(reduce)
+    }
+
+    protected fun sendEffect(effect: Effect) {
+        effectChannel.trySend(effect)
     }
 }

@@ -1,6 +1,6 @@
 # BaseAndroid Agent Policy
 
-Preserve Kotlin, Jetpack Compose, Material 3, Hilt, Retrofit/Moshi, Room, the
+Preserve Kotlin, Jetpack Compose, Material 3, Koin, Retrofit/Moshi, Room, the
 `BaseViewModel` state/effect pattern, type-safe Navigation Compose, the
 `dev`/`staging`/`prod` flavors and `minSdk 26` / `targetSdk 36`. Keep changes scoped.
 

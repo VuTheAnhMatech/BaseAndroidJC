@@ -1,5 +1,6 @@
 package com.vutheanh.baseandroid.core.network
 
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
@@ -26,10 +27,10 @@ class AuthRefreshCoordinatorTest {
         override fun clear() = save(null, null)
     }
 
-    private class FakeRefreshApi(private val result: () -> TokenPairResponse) : TokenRefreshApi {
+    private class FakeRefreshApi(private val result: () -> TokenPairResponse) : RefreshExchange {
         var calls = 0
 
-        override suspend fun refresh(request: RefreshRequest): TokenPairResponse {
+        override fun refresh(request: RefreshRequest): TokenPairResponse {
             calls++
             return result()
         }
@@ -50,7 +51,7 @@ class AuthRefreshCoordinatorTest {
         val api = FakeRefreshApi { TokenPairResponse("new-access", "new-refresh") }
         val coordinator = AuthRefreshCoordinator(api, store, SessionEvents())
 
-        val tokens = List(3) { async { coordinator.refresh(staleAccessToken = "old-access") } }.awaitAll()
+        val tokens = List(3) { async(Dispatchers.IO) { coordinator.refresh(staleAccessToken = "old-access") } }.awaitAll()
 
         assertEquals(1, api.calls)
         assertTrue(tokens.all { it.accessToken == "new-access" })

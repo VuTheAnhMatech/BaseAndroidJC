@@ -1,8 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.baselineprofile)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
 }
@@ -83,17 +83,36 @@ kotlin {
     }
 }
 
+val performanceTypes = setOf("benchmarkRelease", "nonMinifiedRelease")
+androidComponents {
+    finalizeDsl { extension ->
+        extension.buildTypes.filter { it.name in performanceTypes }.forEach { it.applicationIdSuffix = ".perf" }
+    }
+    beforeVariants { variant ->
+        if (variant.buildType in performanceTypes && variant.flavorName != "dev") variant.enable = false
+    }
+}
+
+baselineProfile {
+    mergeIntoMain = true
+    automaticGenerationDuringBuild = false
+    warnings { disabledVariants = false }
+}
+
 room {
     schemaDirectory("$projectDir/schemas")
 }
 
 dependencies {
+    baselineProfile(project(":benchmark"))
+    implementation(libs.androidx.profileinstaller)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
-    implementation(libs.hilt.android)
+    implementation(platform(libs.koin.bom))
+    implementation(libs.koin.android)
+    implementation(libs.koin.androidx.compose)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.room.runtime)
@@ -106,7 +125,6 @@ dependencies {
     implementation(libs.okhttp.logging)
     implementation(libs.timber)
     ksp(libs.androidx.room.compiler)
-    ksp(libs.hilt.compiler)
     ksp(libs.moshi.kotlin.codegen)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
@@ -116,4 +134,6 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
+    testImplementation(platform(libs.koin.bom))
+    testImplementation(libs.koin.test)
 }

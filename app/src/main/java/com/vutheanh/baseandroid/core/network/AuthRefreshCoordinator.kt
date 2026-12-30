@@ -1,37 +1,31 @@
 package com.vutheanh.baseandroid.core.network
 
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class AuthRefreshCoordinator @Inject constructor(
-    private val refreshApi: TokenRefreshApi,
+class AuthRefreshCoordinator(
+    private val refreshApi: RefreshExchange,
     private val tokenStore: TokenStore,
     private val sessionEvents: SessionEvents
 ) {
-    private val mutex = Mutex()
-
     /**
      * Refreshes credentials unless another caller already replaced [staleAccessToken]
      * while this one was waiting, so concurrent 401s share a single refresh call.
      */
-    suspend fun refresh(staleAccessToken: String?): TokenPair = mutex.withLock {
+    @Synchronized
+    fun refresh(staleAccessToken: String?): TokenPair {
         val refreshToken = tokenStore.refreshToken
             ?: throw AuthRefreshError.InvalidGrant
         val currentAccessToken = tokenStore.accessToken
         if (currentAccessToken != null && currentAccessToken != staleAccessToken) {
-            return@withLock TokenPair(currentAccessToken, refreshToken)
+            return TokenPair(currentAccessToken, refreshToken)
         }
-        try {
+        return try {
             val tokens = refreshApi.refresh(RefreshRequest(refreshToken)).toTokenPair(refreshToken)
             tokenStore.save(tokens.accessToken, tokens.refreshToken)
             tokens
         } catch (error: CancellationException) {
             throw error
-        } catch (error: Throwable) {
+        } catch (error: Exception) {
             when (error) {
                 is AuthRefreshError -> {
                     expireSession()

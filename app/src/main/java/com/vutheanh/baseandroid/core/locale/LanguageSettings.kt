@@ -2,8 +2,6 @@ package com.vutheanh.baseandroid.core.locale
 
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
-import javax.inject.Inject
-import javax.inject.Singleton
 
 enum class AppLanguage(val tag: String?) {
     System(null),
@@ -15,8 +13,7 @@ enum class AppLanguage(val tag: String?) {
  * Per-app language backed by the platform (system settings on Android 13+,
  * AppCompat storage below). The platform is the single source of truth.
  */
-@Singleton
-class LanguageSettings @Inject constructor() {
+class LanguageSettings {
     val current: AppLanguage
         get() {
             val tag = AppCompatDelegate.getApplicationLocales().toLanguageTags()

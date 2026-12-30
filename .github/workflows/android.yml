@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "app/**"
+      - "benchmark/**"
       - "gradle/**"
       - "build.gradle.kts"
       - "settings.gradle.kts"
@@ -13,6 +14,7 @@ on:
     branches: [main]
     paths:
       - "app/**"
+      - "benchmark/**"
       - "gradle/**"
       - "build.gradle.kts"
       - "settings.gradle.kts"
@@ -40,4 +42,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
       # Unit tests and lint run on one variant; the release build catches R8 breakage.
       - name: Checks
-        run: ./gradlew testDevDebugUnitTest lintDevDebug assembleDevDebug assembleProdRelease
+        run: >-
+          ./gradlew testDevDebugUnitTest lintDevDebug assembleDevDebug assembleProdRelease
+          :app:assembleDevBenchmarkRelease :app:assembleDevNonMinifiedRelease
+          :benchmark:assembleBenchmarkRelease :benchmark:assembleNonMinifiedRelease

@@ -1,6 +1,7 @@
 package com.vutheanh.baseandroid.core.network
 
 import java.net.URI
+import okhttp3.HttpUrl.Companion.toHttpUrl
 
 sealed class ApiEnvironment(open val baseUrl: String) {
     data class Dev(override val baseUrl: String) : ApiEnvironment(baseUrl)
@@ -17,6 +18,9 @@ sealed class ApiEnvironment(open val baseUrl: String) {
         // Retrofit rejects base URLs whose path does not end in "/".
         return if (uri.rawPath.orEmpty().endsWith("/")) uri else URI("$uri/")
     }
+
+    internal fun requireBaseUrl() = validatedBaseUrl()?.toString()?.toHttpUrl()
+        ?: error("API_BASE_URL must be an absolute URL without credentials, query or fragment, and HTTPS outside dev")
 
     companion object {
         /** Maps the `API_ENVIRONMENT` build config field of each product flavor. */

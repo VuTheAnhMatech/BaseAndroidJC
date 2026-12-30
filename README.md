@@ -1,97 +1,25 @@
 # BaseAndroid
 
-Android counterpart to BaseSwiftUI, kept in a separate repository and aligned through
-platform-neutral contracts (`docs/contracts.md`).
+Template Android dùng Kotlin, Compose, Material 3, MVVM và Koin. Có sẵn Retrofit, Moshi, Room và quản lý phiên đăng nhập.
 
-## Foundation
+## Tạo dự án
 
-- Kotlin, Jetpack Compose and Material 3 (`BaseTheme` with placeholder brand colors, dark mode)
-- `BaseViewModel<State, Effect>`: `StateFlow` screen state plus one-shot effects collected with `CollectEffects`
-- Type-safe Navigation Compose routes (`presentation/navigation/AppNavHost.kt`)
-- Domain → UseCase → Repository → Service boundaries, wired with Hilt
-- OkHttp + Retrofit + Moshi (KSP codegen) with coordinated token refresh
-- Tokens encrypted with an Android Keystore AES-GCM key
-- Room cache that keeps server order and reports when data is served offline
-- Per-app language (en/vi) through the platform API, with a Settings screen
-- Timber logging
-
-| BaseSwiftUI | BaseAndroid |
-| --- | --- |
-| SwiftUI | Jetpack Compose |
-| Combine / ObservableObject | Coroutines / StateFlow |
-| Factory | Hilt |
-| Alamofire | OkHttp + Retrofit |
-| Keychain | Android Keystore |
-| CoreData | Room |
-
-## AI agents
-
-`AGENTS.md` is the canonical agent policy; `.codex/skills/baseandroid-*` hold task skills
-(architecture, Compose UI, Figma UI, review, security, models, routing). `weekly-report`
-uses `.team-tools/report.py` with credentials in the untracked `.team-tools/.env`.
-
-## Toolchain
-
-AGP 9.5, Gradle 9.9, Kotlin 2.4, JDK 17. `compileSdk` 37.2 (required by current AndroidX),
-`targetSdk` 36 (Google Play requirement since August 2026), `minSdk` 26.
-
-## Build variants
-
-| Flavor | Application ID | Backend rules |
-| --- | --- | --- |
-| `dev` | `….dev` | HTTP allowed (local backends) |
-| `staging` | `….staging` | HTTPS only |
-| `prod` | base ID | HTTPS only |
-
-Each flavor sets `API_ENVIRONMENT` and `API_BASE_URL` in `app/build.gradle.kts`. Release builds
-run R8 with resource shrinking.
-
-## Screen conventions
-
-- Extend `BaseViewModel<State, Effect>`; use `Nothing` as `Effect` when a screen has none.
-- State covers what is on screen. Effects are one-shot events such as snackbars.
-- Add a `@Serializable` route to `AppNavHost.kt`. Read route arguments with
-  `savedStateHandle.toRoute<Route>()` (see `PostDetailViewModel`).
-- Add a string key to every `values*/strings.xml`; `LocalizationKeysTest` enforces it.
-
-## Auth conventions
-
-- Annotate Retrofit methods that must not carry a token with `@PublicEndpoint`.
-- When the refresh token is rejected, credentials are cleared and `SessionEvents` emits
-  `SessionEvent.Expired`. `MainActivity` handles it; route to sign-in there once the product has one.
-- The demo refresh path is `POST auth/refresh` in `NetworkApi.kt`. Replace it with the real backend contract.
-
-## Starting a new product from this base
-
-Create an empty folder named after the product (letters, digits or underscores) and run the
-`BaseAndroid.sh` launcher from it:
+Chạy từ **thư mục mới, trống**. Launcher dùng `main` hoặc commit gần nhất của repo khi truyền `--local <path>`.
 
 ```sh
-mkdir ~/AndroidStudioProjects/MyApp && cd ~/AndroidStudioProjects/MyApp
+mkdir MyApp && cd MyApp
 sh /path/to/BaseAndroid.sh --package com.company.myapp
 ```
 
-The launcher downloads the latest `main` (or a local checkout's last commit with `--local <path>`)
-and runs `scripts/create_project.sh`. The new project starts with the system splash and a tab bar
-of placeholder tabs. Sample screens are left out; core, data and DI stay available. The script
-renames the package, application ID, app name and storage names, then makes a baseline commit.
+App mới giữ splash, các tab trống và Koin; không kèm màn demo. Script đổi tên package, app và tạo commit đầu tiên.
 
-After that:
+## Build và kiểm tra
 
-1. Set the backend URLs per flavor and replace the refresh endpoint and DTOs.
-2. Replace brand colors in `presentation/theme/Theme.kt`, `splash_background` in `res/values/colors.xml`
-   and the launcher icon in `res/drawable`.
-3. Plant a release `Timber.Tree` that forwards to the product's crash reporter in `BaseAndroidApplication`.
-4. Add a signing config for release.
-5. Add new locales to `AppLanguage` and a `values-xx/strings.xml`; system settings pick them up.
-6. Replace the tab placeholders in `presentation/main/MainScreen.kt` with real features, keeping the same layering.
-
-## Verification
+JDK 17 · Android SDK 37.2 · minSdk 26 · `dev` / `staging` / `prod`
 
 ```sh
+./gradlew :app:assembleDevDebug
 ./gradlew testDevDebugUnitTest lintDevDebug assembleDevDebug assembleProdRelease
 ```
 
-CI runs the same command. Tests are deliberately lean: offline contract tests for URL validation,
-refresh coordination, cache fallback, duplicate filtering and localization keys. Keep them green
-before changing the network, auth or cache layers.
+[Koin và cách thêm màn hình](docs/development.md) · [Quy ước dữ liệu và UI](docs/contracts.md) · [Quy tắc agent](AGENTS.md)

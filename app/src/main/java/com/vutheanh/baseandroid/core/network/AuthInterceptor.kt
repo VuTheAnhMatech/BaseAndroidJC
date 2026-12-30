@@ -1,55 +1,55 @@
 package com.vutheanh.baseandroid.core.network
 
-import kotlinx.coroutines.runBlocking
 import okhttp3.Authenticator
+import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.Route
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class AuthInterceptor @Inject constructor(
+private fun HttpUrl.sameOrigin(other: HttpUrl) =
+    scheme == other.scheme && host == other.host && port == other.port
+
+class AuthInterceptor(
+    environment: ApiEnvironment,
     private val tokenStore: TokenStore
 ) : Interceptor {
+    private val origin = environment.requireBaseUrl()
+
     override fun intercept(chain: Interceptor.Chain): Response {
-        val token = tokenStore.accessToken
-        val request = if (token.isNullOrBlank() || chain.request().isPublicEndpoint()) {
-            chain.request()
-        } else {
-            chain.request().newBuilder()
-                .header("Authorization", "Bearer $token")
-                .build()
+        val request = chain.request()
+        if (request.isPublicEndpoint()) {
+            return chain.proceed(request.newBuilder().removeHeader("Authorization").build())
         }
-        return chain.proceed(request)
+        if (!request.url.sameOrigin(origin)) return chain.proceed(request)
+        val token = tokenStore.accessToken
+        if (token.isNullOrBlank()) return chain.proceed(request)
+        return chain.proceed(request.newBuilder().header("Authorization", "Bearer $token").build())
     }
 }
 
-@Singleton
-class AuthAuthenticator @Inject constructor(
-    private val coordinator: AuthRefreshCoordinator,
-    private val tokenStore: TokenStore
+class AuthAuthenticator(
+    environment: ApiEnvironment,
+    private val coordinator: AuthRefreshCoordinator
 ) : Authenticator {
+    private val origin = environment.requireBaseUrl()
+
     override fun authenticate(route: Route?, response: Response): Request? {
-        if (response.request.isPublicEndpoint()) return null
-        if (responseCount(response) >= 2 || tokenStore.refreshToken == null) return null
-        val staleToken = response.request.header(AUTHORIZATION)?.removePrefix(BEARER_PREFIX)
-        val token = runCatching { runBlocking { coordinator.refresh(staleToken) }.accessToken }.getOrNull()
-            ?: return null
-        return response.request.newBuilder()
+        val request = response.request
+        if (!request.url.sameOrigin(origin) || request.isPublicEndpoint()) return null
+        if (response.priorResponse != null || request.body?.isOneShot() == true) return null
+        val header = request.header(AUTHORIZATION) ?: return null
+        if (!header.startsWith(BEARER_PREFIX)) return null
+        val token = try {
+            coordinator.refresh(header.removePrefix(BEARER_PREFIX)).accessToken
+        } catch (_: AuthRefreshError) {
+            return null
+        } catch (_: NetworkError) {
+            return null
+        }
+        return request.newBuilder()
             .header(AUTHORIZATION, "$BEARER_PREFIX$token")
             .build()
-    }
-
-    private fun responseCount(response: Response): Int {
-        var count = 1
-        var previous = response.priorResponse
-        while (previous != null) {
-            count++
-            previous = previous.priorResponse
-        }
-        return count
     }
 
     private companion object {

@@ -7,11 +7,9 @@ import com.vutheanh.baseandroid.domain.model.HomePost
 import com.vutheanh.baseandroid.domain.usecase.LoadHomePostsUseCase
 import com.vutheanh.baseandroid.presentation.common.BaseViewModel
 import com.vutheanh.baseandroid.presentation.common.toMessageRes
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 sealed interface HomeUiState {
     data object Loading : HomeUiState
@@ -27,8 +25,7 @@ sealed interface HomeEffect {
     data class ShowMessage(@StringRes val messageRes: Int) : HomeEffect
 }
 
-@HiltViewModel
-class HomeViewModel @Inject constructor(
+class HomeViewModel(
     private val loadHomePosts: LoadHomePostsUseCase
 ) : BaseViewModel<HomeUiState, HomeEffect>(HomeUiState.Loading) {
     private var loadJob: Job? = null

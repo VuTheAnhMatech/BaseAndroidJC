@@ -1,6 +1,6 @@
 ---
 name: baseandroid-architecture
-description: Build or refactor BaseAndroid non-view architecture - ViewModels, state/effects, routes, Hilt modules, repositories, use cases, network, auth and Room - and end-to-end data flows without Figma. Use figma-ui for Figma-led work and compose-ui for views.
+description: Build or refactor BaseAndroid non-view architecture - ViewModels, state/effects, routes, Koin modules, repositories, use cases, network, auth and Room - and end-to-end data flows without Figma. Use figma-ui for Figma-led work and compose-ui for views.
 ---
 
 # BaseAndroid Architecture
@@ -12,7 +12,7 @@ Flow: `Screen → ViewModel → UseCase → Repository → Api/Dao`. Read
 
 - Screen state/effects: `<app>/presentation/common/BaseViewModel.kt`, `CollectEffects.kt`.
 - Routes: `<app>/presentation/navigation/AppNavHost.kt` (`@Serializable` routes).
-- DI: `<app>/core/di/` (`NetworkModule`, `StorageModule`, `DomainModule`).
+- DI: `<app>/core/di/` (`AppModule`, `NetworkModule`, `StorageModule`, `DomainModule`, `FeatureModules`).
 - Network/auth: `<app>/core/network/` (`ApiEnvironment`, `AuthInterceptor`,
   `AuthRefreshCoordinator`, `NetworkError`, `SessionEvents`, `@PublicEndpoint`).
 - Data: `<app>/data/{remote,local,repository}`; domain: `<app>/domain/{model,repository,usecase}`.
@@ -23,10 +23,10 @@ Read only the contracts and the nearest feature you are changing.
 ## Implement
 
 - ViewModels extend `BaseViewModel<State, Effect>` (`Nothing` when no effects),
-  are `@HiltViewModel`, inject use cases, mutate with `setState`, emit one-shot
+  use constructor injection and `viewModelOf` in `FeatureModules.kt`, mutate with `setState`, emit one-shot
   events with `sendEffect`. Rethrow `CancellationException`; map failures with
   `toMessageRes()`; never put raw exception text in state.
-- Use cases are plain classes provided in `DomainModule`; repositories are
+- Use cases are plain classes registered with `factoryOf` in `DomainModule.kt`; repositories are
   interfaces in `domain/repository`, implemented in `data/repository`, bound in a module.
 - New Retrofit methods: Moshi DTOs with `@JsonClass(generateAdapter = true)`;
   mark unauthenticated calls `@PublicEndpoint`.

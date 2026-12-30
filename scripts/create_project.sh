@@ -93,6 +93,7 @@ rsync -a \
   --exclude 'local.properties' \
   --exclude '.team-tools/.env' \
   --exclude '/scripts/' \
+  --exclude '/app/src/main/generated/baselineProfiles/' \
   "$TEMPLATE_ROOT/" "$DESTINATION_ROOT/"
 
 # Starter profile: Splash -> tab bar. Sample screens are dropped; core, data and DI stay.
@@ -100,19 +101,6 @@ for sample in home postdetail settings; do
   rm -rf "$DESTINATION_ROOT/app/src/main/java/$OLD_PACKAGE_PATH/presentation/$sample"
 done
 rsync -a "$SCRIPT_DIR/starter/" "$DESTINATION_ROOT/"
-
-# Exact, checked README edits: stop before renaming if the template text drifted.
-README="$DESTINATION_ROOT/README.md"
-for expected in \
-  '- Per-app language (en/vi) through the platform API, with a Settings screen' \
-  ' (see `PostDetailViewModel`)'; do
-  grep -qF -- "$expected" "$README" || fail "README template drifted: $expected"
-done
-perl -0pi -e '
-  s/\Q, with a Settings screen\E//;
-  s/\Q (see `PostDetailViewModel`)\E//;
-  s/(## Foundation\n\n)/$1- Starter: system splash, then a tab bar with placeholder tabs (`presentation\/main\/MainScreen.kt`)\n/;
-' "$README"
 
 # Move sources to the new package directory. A temporary name keeps this safe
 # when the new package is nested inside the old one.

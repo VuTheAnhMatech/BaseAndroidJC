@@ -8,9 +8,8 @@ import com.vutheanh.baseandroid.domain.model.HomePost
 import com.vutheanh.baseandroid.domain.model.HomePosts
 import com.vutheanh.baseandroid.domain.repository.HomePostRepository
 import kotlinx.coroutines.CancellationException
-import javax.inject.Inject
 
-class RoomHomePostRepository @Inject constructor(
+class RoomHomePostRepository(
     private val api: HomePostApi,
     private val dao: HomePostDao
 ) : HomePostRepository {

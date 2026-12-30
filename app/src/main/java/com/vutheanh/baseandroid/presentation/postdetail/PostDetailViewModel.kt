@@ -7,9 +7,7 @@ import com.vutheanh.baseandroid.domain.model.HomePost
 import com.vutheanh.baseandroid.domain.usecase.GetHomePostUseCase
 import com.vutheanh.baseandroid.presentation.common.BaseViewModel
 import com.vutheanh.baseandroid.presentation.navigation.PostDetailRoute
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 sealed interface PostDetailUiState {
     data object Loading : PostDetailUiState
@@ -17,8 +15,7 @@ sealed interface PostDetailUiState {
     data object NotFound : PostDetailUiState
 }
 
-@HiltViewModel
-class PostDetailViewModel @Inject constructor(
+class PostDetailViewModel(
     savedStateHandle: SavedStateHandle,
     getPost: GetHomePostUseCase
 ) : BaseViewModel<PostDetailUiState, Nothing>(PostDetailUiState.Loading) {
